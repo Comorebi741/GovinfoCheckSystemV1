@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="layui-row layui-col-space15">
+  <div class="layui-col-md12">
+    <div class="layui-card">
+      <div class="layui-card-header">数据报表与最新报告</div>
+      <div class="layui-card-body">
+        <div class="layui-row layui-col-space10">
+          <div class="layui-col-md3">
+            <div class="layui-panel" style="padding: 20px; text-align: center; background-color: #f8f8f8;">
+              <h3>总报告数</h3>
+              <h1 style="color: #009688;">128</h1>
+            </div>
+          </div>
+          <div class="layui-col-md3">
+            <div class="layui-panel" style="padding: 20px; text-align: center; background-color: #f8f8f8;">
+              <h3>本月新增</h3>
+              <h1 style="color: #1E9FFF;">12</h1>
+            </div>
+          </div>
+          <div class="layui-col-md3">
+            <div class="layui-panel" style="padding: 20px; text-align: center; background-color: #f8f8f8;">
+              <h3>待审核</h3>
+              <h1 style="color: #FFB800;">5</h1>
+            </div>
+          </div>
+          <div class="layui-col-md3">
+            <div class="layui-panel" style="padding: 20px; text-align: center; background-color: #f8f8f8;">
+              <h3>预警信息</h3>
+              <h1 style="color: #FF5722;">2</h1>
+            </div>
+          </div>
+        </div>
+
+        <hr>
+
+        <table class="layui-table" lay-skin="line">
+          <colgroup>
+            <col width="60">
+            <col>
+            <col width="150">
+            <col width="120">
+            <col width="120">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>报告标题</th>
+              <th>发布日期</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr> 
+          </thead>
+          <tbody>
+            {% for report in reports %}
+            <tr>
+              <td>{{ report.id }}</td>
+              <td>{{ report.title }}</td>
+              <td>{{ report.date }}</td>
+              <td>
+                {% if report.status == '已发布' %}
+                <span class="layui-badge layui-bg-green">{{ report.status }}</span>
+                {% else %}
+                <span class="layui-badge layui-bg-orange">{{ report.status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <button class="layui-btn layui-btn-xs">查看</button>
+                <button class="layui-btn layui-btn-xs layui-btn-primary">下载</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

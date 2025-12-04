@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>登录 - {{ settings.get('app_name', '政企智能舆情分析系统') }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='layui/css/layui.css') }}">
+    <style>
+        :root {
+            --primary-color: #3B82F6; /* 亮蓝色按钮 */
+            --bg-dark: #0F172A;       /* 深色背景 */
+            --card-bg: #1E293B;       /* 卡片背景 */
+            --input-bg: #334155;      /* 输入框背景 */
+            --text-color: #E2E8F0;    /* 主要文字 */
+            --text-muted: #94A3B8;    /* 次要文字 */
+            --border-color: #475569;  /* 边框颜色 */
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #0b1121;
+            background-image: 
+                linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9)),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231e293b' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+        }
+
+        .system-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #fff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .login-card {
+            width: 420px;
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .forgot-link {
+            font-size: 14px;
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .forgot-link:hover {
+            color: #60a5fa;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+        .custom-input {
+            width: 100%;
+            height: 48px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0 15px 0 45px;
+            box-sizing: border-box;
+            color: #fff;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .custom-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .custom-input::placeholder {
+            color: #64748b;
+        }
+
+        .verify-group {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .verify-img {
+            height: 48px;
+            border-radius: 8px;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .verify-img:hover {
+            opacity: 1;
+        }
+
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .custom-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: transparent;
+            appearance: none;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .custom-checkbox:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .custom-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            color: #fff;
+            font-size: 12px;
+            left: 2px;
+            top: -1px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            height: 48px;
+            background: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .submit-btn:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .footer-copyright {
+            margin-top: 40px;
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        /* Layui override */
+        .layui-form-item { margin-bottom: 0; }
+    </style>
+</head>
+<body>
+
+<div class="system-title">
+    政企智能舆情分析系统
+</div>
+
+<div class="login-card">
+    <div class="card-header">
+        <div class="card-title">用户登录</div>
+        <div class="card-subtitle">请输入您的账号信息登录系统</div>
+    </div>
+
+    <form class="layui-form" method="post">
+        <div class="form-group">
+            <label class="form-label">用户名</label>
+            <div class="input-wrapper">
+                <i class="layui-icon layui-icon-username input-icon"></i>
+                <input type="text" name="username" required lay-verify="required" placeholder="请输入用户名" autocomplete="off" class="custom-input">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="form-header">
+                <label class="form-label" style="margin-bottom: 0;">密码</label>
+                <a href="javascript:;" class="forgot-link">忘记密码?</a>
+            </div>
+            <div class="input-wrapper">
+                <i class="layui-icon layui-icon-password input-icon"></i>
+                <input type="password" name="password" required lay-verify="required" placeholder="请输入密码" autocomplete="off" class="custom-input">
+            </div>
+        </div>
+
+        <!-- 验证码占位，暂不实现后端校验 -->
+        <!-- 
+        <div class="form-group">
+            <label class="form-label">验证码</label>
+            <div class="verify-group">
+                <div class="input-wrapper" style="flex: 1;">
+                    <i class="layui-icon layui-icon-vercode input-icon"></i>
+                    <input type="text" placeholder="请输入验证码" class="custom-input">
+                </div>
+                <img src="https://via.placeholder.com/120x48/334155/FFFFFF?text=1234" class="verify-img" title="点击刷新">
+            </div>
+        </div> 
+        -->
+
+        <div class="form-footer">
+            <label class="checkbox-wrapper">
+                <input type="checkbox" class="custom-checkbox">
+                <span>记住密码</span>
+            </label>
+            <a href="javascript:;" class="forgot-link">账号注册</a>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+            <div style="color: #ff6b6b; font-size: 13px; margin-bottom: 15px; text-align: center; background: rgba(255, 107, 107, 0.1); padding: 8px; border-radius: 4px;">
+                <i class="layui-icon layui-icon-tips"></i> {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <button class="submit-btn" lay-submit lay-filter="login">
+            登录系统 <i class="layui-icon layui-icon-right" style="font-size: 14px;"></i>
+        </button>
+    </form>
+</div>
+
+<div class="footer-copyright">
+    © 2025 政企智能舆情分析系统 版权所有 | 政务信息系统安全等级保护三级
+</div>
+
+<script src="{{ url_for('static', filename='layui/layui.js') }}"></script>
+<script>
+layui.use(['form'], function(){
+  var form = layui.form;
+});
+</script>
+</body>
+</html>

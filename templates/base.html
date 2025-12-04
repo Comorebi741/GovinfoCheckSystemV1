@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>{{ settings.get('app_name', '政企智能舆情分析报告生成智能体应用系统') }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='layui/css/layui.css') }}">
+</head>
+<body class="layui-layout-body">
+<div class="layui-layout layui-layout-admin">
+    <div class="layui-header">
+        <div class="layui-logo">{{ settings.get('app_name', 'Govinfo') }}</div>
+        <ul class="layui-nav layui-layout-right">
+            {% if current_user.is_authenticated %}
+            <li class="layui-nav-item">
+                <a href="javascript:;">
+                    {{ current_user.username }}
+                </a>
+                <dl class="layui-nav-child">
+                    <dd><a href="{{ url_for('auth.logout') }}">退出</a></dd>
+                </dl>
+            </li>
+            {% else %}
+            <li class="layui-nav-item"><a href="{{ url_for('auth.login') }}">登录</a></li>
+            {% endif %}
+        </ul>
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <div class="layui-side layui-bg-black">
+        <div class="layui-side-scroll">
+            <ul class="layui-nav layui-nav-tree">
+                <li class="layui-nav-item {% if request.endpoint == 'main.index' %}layui-this{% endif %}">
+                    <a href="{{ url_for('main.index') }}">首页/报表</a>
+                </li>
+                {% if current_user.role == 'admin' %}
+                <li class="layui-nav-item {% if 'admin.users' in request.endpoint %}layui-this{% endif %}">
+                    <a href="{{ url_for('admin.users') }}">用户管理</a>
+                </li>
+                <li class="layui-nav-item {% if 'admin.settings' in request.endpoint %}layui-this{% endif %}">
+                    <a href="{{ url_for('admin.settings') }}">系统设置</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="layui-body" style="{% if not current_user.is_authenticated %}left: 0;{% endif %}">
+        <div style="padding: 15px;">
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                <div class="layui-elem-quote">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <div class="layui-footer" style="{% if not current_user.is_authenticated %}left: 0;{% endif %}">
+        <!-- 底部固定区域 -->
+        © {{ settings.get('app_name', 'Govinfo') }}
+    </div>
+</div>
+<script src="{{ url_for('static', filename='layui/layui.js') }}"></script>
+<script>
+layui.use(['element', 'layer'], function(){
+  var element = layui.element;
+  var layer = layui.layer;
+});
+</script>
+</body>
+</html>
